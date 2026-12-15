@@ -34,7 +34,7 @@ const cakes = [
 let chosen=0, bag=[];
 try { bag=JSON.parse(localStorage.getItem('emeraldBag')||'[]'); if(!Array.isArray(bag)) bag=[]; } catch { bag=[]; }
 const $=s=>document.querySelector(s);
-const leadNotes={top:'Order at least 2 days ahead · Delivery across Toronto',signature:'Whole cakes · order at least 2 days ahead',classic:'Whole cakes · order at least 2 days ahead',cheesecake:'Whole cheesecakes · order at least 2 days ahead',desserts:'Sold by the piece · order at least 2 days ahead',cookies:'Sold by the piece · order at least 2 days ahead',custom:'Made to order · choose your filling, size and design',holiday:'Holiday collection · order at least 2 days ahead · limited season',all:'Order at least 2 days ahead · Delivery across Toronto'};
+const leadNotes={top:'Order at least 2 days ahead · Delivery across Toronto',signature:'Whole cakes · order at least 2 days ahead',classic:'Whole cakes · order at least 2 days ahead',cheesecake:'Whole cheesecakes · order at least 2 days ahead',desserts:'Sold by the piece · order at least 2 days ahead',cookies:'Sold by the piece · order at least 2 days ahead',custom:'Made to order · custom cakes at least 1 week ahead · wedding cakes 4+ weeks',holiday:'Holiday collection · order at least 2 days ahead · limited season',all:'Order at least 2 days ahead · Delivery across Toronto'};
 function render(filter='top') {
   const list=cakes.map((c,i)=>[c,i]).filter(([c])=>filter==='all'||(filter==='top'?c.top:c.cat===filter));if(filter==='top')list.sort((a,b)=>a[0].top-b[0].top);
   $('#products').innerHTML=list.map(([c,i])=>`<button class="product" data-cake="${i}"><div class="photo"><img src="assets/${c.img}" alt="${c.name}" loading="lazy"><span class="plus" aria-hidden="true">+</span></div><h3>${c.name}</h3><p>${c.desc}</p></button>`).join('');
@@ -53,20 +53,21 @@ function setQty(c){const sel=$('#qty');if(c.whole){sel.innerHTML=[1,2,3,4].map(n
 function qtyText(c){const n=+$('#qty').value;if(c.whole)return n+' tree'+(n>1?'s':'');return c.pack?`${n} box${n>1?'es':''} of ${c.pack} (${n*c.pack} pcs)`:n+' pcs';}
 const LEAD_DAYS=2;
 function isoDate(d){return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);}
-function minOrderDate(){const d=new Date();d.setDate(d.getDate()+LEAD_DAYS);return isoDate(d);}
+function leadDaysFor(c){if(!c)return LEAD_DAYS;if(c.cat==='custom')return /wedding/i.test(c.name)?28:7;return LEAD_DAYS;}
+function minOrderDate(c){const d=new Date();d.setDate(d.getDate()+leadDaysFor(c));return isoDate(d);}
 function prettyDate(v){if(!v)return '';const [y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'});}
 function openCake(i){
   chosen=i;const c=cakes[i],whole=c.type==='cake'||c.type==='cheesecake';
   $('#detailTitle').textContent=c.name;$('#detailDesc').textContent=c.desc;$('#detailImg').src='assets/'+c.img;$('#detailImg').alt=c.name;
   const fixed=FIXED_FILLING[c.name];$('#fillingRow').hidden=c.type!=='cake'||!!fixed;$('#fixedFilling').hidden=!fixed;$('#fixedFilling').innerHTML=fixed?'<b>Filling:</b> '+fixed+' · <a href="fillings.html" target="_blank">what’s inside ↗</a>':'';$('#filling').value='';$('#fillingNote').textContent='';$('#sizeRow').hidden=!whole;$('#messageRow').hidden=!whole;$('#qtyRow').hidden=whole;
   const custom=c.cat==='custom';$('#variantRow').hidden=!c.variants;if(c.variants){$('#variant').innerHTML='<option value="" disabled selected>Choose a style…</option>'+c.variants.map(v=>`<option>${v}</option>`).join('');}$('#variantNote').textContent='';setSizes(custom?'custom':'standard');$('#messageLabel').textContent=custom?'Design wishes (colours, decor, text on the cake)':'Message on the cake (optional)';$('#message').maxLength=custom?240:60;$('#message').placeholder=custom?'e.g. white and burgundy, fresh berries, “Happy 30th, Aya”':'Happy birthday, with love…';setQty(c);$('#message').value='';$('#allergy').value='';
-  const d=$('#orderDate');d.min=minOrderDate();if(!d.value||d.value<d.min)d.value='';$('#dateNote').textContent='';
+  const d=$('#orderDate');d.min=minOrderDate(c);if(!d.value||d.value<d.min)d.value='';$('#dateNote').textContent='';
   showAllergens();$('#productDialog').showModal();
 }
 function currentItem(){const c=cakes[chosen],whole=c.type==='cake'||c.type==='cheesecake';return {name:c.name,size:whole?$('#size').value:qtyText(c),filling:c.type==='cake'?fillingOf(c):'',message:whole?$('#message').value.trim():'',custom:c.cat==='custom',variant:c.variants?$('#variant').value:'',allergy:$('#allergy').value.trim(),date:$('#orderDate').value};}
 function itemText(x){return [x.name,x.variant,x.size,x.filling&&('filling: '+x.filling),x.message&&((x.custom?'design: ':'message: ')+'“'+x.message+'”'),x.allergy&&('allergies: '+x.allergy),x.date&&('delivery: '+prettyDate(x.date))].filter(Boolean).join(' · ');}
 function needFilling(){const c=cakes[chosen];if(c.variants&&!$('#variant').value){$('#variantNote').textContent='Please choose a style.';$('#variant').focus();return false;}if(c.type==='cake'&&!fillingOf(c)){$('#fillingNote').textContent='Please choose a filling.';$('#filling').focus();return false;}return true;}
-function needDate(){const d=$('#orderDate');if(!d.value||d.value<d.min){$('#dateNote').textContent='Please choose a date at least '+LEAD_DAYS+' days from today.';d.focus();return false;}return true;}
+function needDate(){const d=$('#orderDate');if(!d.value||d.value<d.min){$('#dateNote').textContent='Please choose a date at least '+leadDaysFor(cakes[chosen])+' days from today.';d.focus();return false;}return true;}
 render();
 const customCakes=[
  ['Chocolate Hazelnut Cake','custom-hazelnut-cake.jpg'],['Fig & Blackberry Cake','custom-fig-berry-cake.jpg'],['Fruit & Fig Wedding Cake','photo-2623.jpg'],['Pearl Tier Wedding Cake','photo-2624.jpg'],['Red Bow Wedding Cake','photo-2625.jpg'],['Raspberry Top Cake','photo-2626.jpg'],['Berry Celebration Cake','photo-2627.jpg'],['Just Married Tiramisu','photo-2628.jpg'],['Orchid Floral Wedding Cake','photo-2629.jpg'],['White Floral Sheet Cake','photo-2630.jpg'],['Raspberry Crown Cake','photo-2632.jpg'],['Ruffled Cream Cake','photo-2633.jpg'],['Burgundy Heart Cake','photo-2634.jpg'],['Strawberry Blueberry Cake','photo-2635.jpg'],['Red Petal Heart Cake','photo-2636.jpg'],['Blackberry Blueberry Cake','photo-2637.jpg']
