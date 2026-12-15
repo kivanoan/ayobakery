@@ -1,4 +1,5 @@
 const cakes = [
+  {name:'Snow Globe Cake',img:'snow-globe-cake.jpg',cat:'holiday',type:'cake',top:0,desc:'A cosy knit-pattern buttercream cake topped with a snow globe, a little snowman and frosted trees.'},
   {name:'Red Velvet Wreath Cake',img:'red-velvet-wreath.jpg',cat:'holiday',type:'cake',top:0,desc:'Red velvet cake in deep burgundy, finished with a golden pearl wreath and satin bow.'},
   {name:'Christmas Tree Cake',img:'christmas-tree-cake.jpg',cat:'holiday',type:'cake',top:0,desc:'Vanilla strawberry cake with a piped buttercream Christmas tree and a golden star.'},
   {name:'Burgundy Christmas Tree Cake',img:'burgundy-tree-cake.jpg',cat:'holiday',type:'cake',top:0,desc:'Vanilla raspberry cake shaped as a Christmas tree, piped in burgundy with gold pearls and a satin bow.'},
