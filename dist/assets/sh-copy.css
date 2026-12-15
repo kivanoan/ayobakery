@@ -29,4 +29,3 @@
 .cp-about-text .cp-h2{margin-top:10px}
 .cp-sign{font:400 italic 26px/1.2 var(--serif)!important;color:var(--title)!important;margin-top:6px!important}
 @media(max-width:800px){.cp-about{grid-template-columns:1fr;gap:30px;padding:64px 7%;text-align:center}}
-.cp-about-photo{background:#fff!important}
